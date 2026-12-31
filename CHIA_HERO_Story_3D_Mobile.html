@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b18">
+<title>CHIA HERO: گەڕانەوە بۆ گوند | Yousif Muzaffar Hamad</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111b1a;color:#fff;font-family:system-ui,Tahoma,sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}
+:root{--glass:rgba(10,19,18,.72);--gold:#eacb72;--red:#bd493b}
+.panel{background:var(--glass);border:1px solid #ffffff30;border-radius:14px;padding:8px 11px;backdrop-filter:blur(9px);box-shadow:0 5px 22px #0003;text-shadow:0 2px 4px #000;font-weight:800}
+#hud{position:fixed;top:max(9px,env(safe-area-inset-top));left:9px;right:9px;display:flex;justify-content:space-between;gap:7px;pointer-events:none;font-size:13px}
+#objective{position:fixed;top:65px;left:50%;transform:translateX(-50%);min-width:190px;text-align:center;font-size:13px;pointer-events:none}
+#toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);padding:9px 15px;background:#101a18d9;border:1px solid #ffffff25;border-radius:12px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:25px;height:25px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 3px #000)}#cross:before,#cross:after{content:"";position:absolute;background:#fff}#cross:before{width:2px;height:24px;left:11px}#cross:after{height:2px;width:24px;top:11px}
+#controls{position:fixed;inset:auto 0 max(13px,env(safe-area-inset-bottom));height:175px;pointer-events:none}
+#stick{position:absolute;left:17px;bottom:6px;width:130px;height:130px;border-radius:50%;border:2px solid #ffffff65;background:#ffffff19;pointer-events:auto}#nub{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:#ffffff8a;border:2px solid #fff}
+#buttons{position:absolute;right:12px;bottom:0;display:grid;grid-template-columns:repeat(2,66px);gap:9px;pointer-events:auto}
+button{font:800 12px system-ui,Tahoma;color:#fff;background:#101b19d9;border:1px solid #ffffff70;border-radius:50%;width:66px;height:66px;touch-action:none;box-shadow:0 5px 16px #0005}
+#fire{width:76px;height:76px;background:linear-gradient(145deg,#d75b43,#84271f);border:2px solid #ffd0a7;font-size:15px}
+#cover{background:#344d38}#aimBtn{background:#344c5b}#reload{background:#69583b}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(120deg,#071411d9,#0a1511ed),radial-gradient(ellipse at 50% 15%,#627b53,#0c1713)}
+.card{width:min(460px,100%);max-height:92dvh;overflow:auto;text-align:center;border:1px solid #eacb7250;border-radius:25px;padding:24px 20px;background:linear-gradient(150deg,#23382feF,#101c19f5);box-shadow:0 25px 80px #000a}
+.logo{font-size:clamp(29px,8vw,43px);font-weight:1000;letter-spacing:1px;color:var(--gold);text-shadow:0 3px 0 #634d1e,0 8px 22px #000}
+.sub{font-size:13px;color:#c5d1c5;letter-spacing:2px;margin-top:-3px}
+h2{font-size:20px;margin:14px 0 4px;color:#f4e8c8}p{line-height:1.85;color:#d7e0d5;font-size:14px;margin:8px 0 15px}
+.primary{width:100%;height:54px;border-radius:14px;background:linear-gradient(120deg,#f2d987,#cda94c);color:#1d2116;font-size:17px;border:0}
+.small{font-size:11px;color:#9eafa2;margin-top:12px}
+#pause{position:fixed;inset:0;background:#050b09c9;display:none;align-items:center;justify-content:center;padding:20px}
+#damage{position:fixed;inset:0;border:0 solid #d52e25;pointer-events:none;opacity:0;box-shadow:inset 0 0 80px 25px #e22b2766}
+#hint{position:fixed;bottom:185px;left:50%;transform:translateX(-50%);font-size:11px;background:#07100dc9;border-radius:9px;padding:6px 10px;white-space:nowrap;color:#e1e8df;pointer-events:none}
+@media(min-width:700px){#stick{left:28px}#buttons{right:28px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="hud">
+ <div class="panel" id="health">❤️ 100</div>
+ <div class="panel" id="ammo">30 / 120</div>
+ <div class="panel" id="wave">ئەرک ١/٥</div>
+ <button id="pauseBtn" style="width:42px;height:42px;border-radius:12px;font-size:17px;pointer-events:auto">Ⅱ</button>
+</div>
+<div id="objective" class="panel">گوندەکە بپارێزە</div><div id="toast"></div><div id="cross"></div><div id="damage"></div>
+<div id="hint">جوێستیک: جوڵە · لە شاشە بکێشە: کامێرا</div>
+<div id="controls">
+ <div id="stick"><div id="nub"></div></div>
+ <div id="buttons"><button id="aimBtn">🎯 نیشانە</button><button id="fire">تەقە</button><button id="reload">↻ پڕکردن</button><button id="jump">↑ بازدان</button><button id="cover">▣ خۆبشارەوە</button></div>
+</div>
+<div id="menu"><div class="card">
+ <div class="logo">CHIA HERO</div><div class="sub">KURDISTAN · STORY MODE</div>
+ <h2 id="menuTitle">گەڕانەوە بۆ گوند</h2>
+ <p id="story">دوای چەند ساڵ، گەڕاویتەتەوە بۆ گوندی شاخاوی خۆت. ڕێگای گوند داخراوە و دانیشتووان لە مەترسیدان. وەک پێشمەرگەیەکی پارێزەر، ڕێگاکە پاک بکەرەوە و خەڵک بگەیەنە شوێنی سەلامەت.</p>
+ <p>یارییەکی 3D ـی سێیەم کەس · مۆبایل · ٥ ئەرک</p>
+ <button class="primary" id="start">▶ دەستپێکردنی چیرۆک</button>
+ <div class="small">Created by: Yousif Muzaffar Hamad</div>
+ </div></div>
+<div id="pause"><div class="card"><div class="logo" style="font-size:30px">وەستان</div><p>ئارام بگرە، پاشان گەڕێوە بۆ مەیدان.</p><button class="primary" id="resume">بەردەوام بە</button><p><button id="restart" style="width:100%;height:46px;border-radius:12px">دووبارە دەستپێبکە</button></p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id),root=$('world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbac3);scene.fog=new THREE.FogExp2(0x9bbac3,.009);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcefff,0x34452b,2.1));
+const sun=new THREE.DirectionalLight(0xffe2b2,3.2);sun.position.set(-32,48,24);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60});scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const mats={grass:mat(0x607c43),stone:mat(0x8d8678),roof:mat(0x594b3c),wood:mat(0x4b3322),dark:mat(0x202a27),uniform:mat(0x52643e),skin:mat(0xb77c58),red:mat(0x762f27),leaf:mat(0x315735),snow:mat(0xe1e8e5)};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mats.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function mountain(x,z,r,h,c){mesh(new THREE.ConeGeometry(r,h,7),mat(c),x,h/2-4,z);mesh(new THREE.ConeGeometry(r*.32,h*.2,7),mats.snow,x,h*.91-4,z)}
+[[-65,-58,29,47,0x637a7b],[-27,-72,32,53,0x7c8d8a],[15,-70,36,58,0x657b7b],[62,-54,29,46,0x788985],[-75,5,24,39,0x68786c],[74,14,27,43,0x66796d]].forEach(v=>mountain(...v));
+for(let i=0;i<26;i++){let h=mesh(new THREE.SphereGeometry(1,12,8),mat(i%2?0x526b3c:0x71834a),(Math.random()-.5)*150,0,(Math.random()-.5)*140);h.scale.set(9+Math.random()*12,2+Math.random()*3,9+Math.random()*10)}
+function house(x,z,s=1){let b=mesh(new THREE.BoxGeometry(7*s,4*s,6*s),mats.stone,x,2*s,z);let roof=mesh(new THREE.ConeGeometry(5.2*s,2*s,4),mats.roof,x,5*s,z);roof.rotation.y=Math.PI/4;mesh(new THREE.BoxGeometry(1.1*s,2*s,.12),mats.wood,x,1*s,z+3.05*s);for(let dx of [-2,2])mesh(new THREE.BoxGeometry(.8*s,.8*s,.12),mat(0x263e48,.35),x+dx*s,2.6*s,z+3.06*s)}
+[[-18,-4,1.15],[-30,10,.85],[17,-15,1],[29,4,.85],[-4,23,.8],[40,-10,.75]].forEach(v=>house(...v));
+for(let i=0;i<90;i++){let x=(Math.random()-.5)*145,z=(Math.random()-.5)*125;if(Math.abs(x)<22&&z>-22&&z<28)continue;mesh(new THREE.CylinderGeometry(.16,.28,2.2,7),mats.wood,x,1.1,z);let crown=mesh(new THREE.ConeGeometry(1.5+Math.random(),3.4+Math.random()*2,7),mats.leaf,x,3.4,z);crown.material=mat([0x294c2d,0x365e34,0x476c3a][i%3])}
+const road=mesh(new THREE.PlaneGeometry(9,105),mat(0xa38c69),0,.025,0);road.rotation.x=-Math.PI/2;
+for(let i=0;i<16;i++){let rock=mesh(new THREE.DodecahedronGeometry(.5+Math.random()),mat(0x77756a),(Math.random()-.5)*85,.4,(Math.random()-.5)*95);rock.scale.y=.55}
+const player=new THREE.Group();scene.add(player);
+mesh(new THREE.BoxGeometry(.9,1.15,.48),mats.uniform,0,1.55,0,player);mesh(new THREE.BoxGeometry(.92,.22,.52),mats.dark,0,1.02,0,player);
+mesh(new THREE.BoxGeometry(.34,.9,.36),mats.dark,-.25,.48,0,player);mesh(new THREE.BoxGeometry(.34,.9,.36),mats.dark,.25,.48,0,player);
+mesh(new THREE.SphereGeometry(.32,16,12),mats.skin,0,2.35,0,player);
+const beret=mesh(new THREE.SphereGeometry(.35,16,8,0,Math.PI*2,0,Math.PI/2),mat(0xd7d0bc),0,2.58,0,player);beret.scale.y=.42;
+mesh(new THREE.BoxGeometry(.25,.85,.28),mats.uniform,-.62,1.55,0,player);mesh(new THREE.BoxGeometry(.25,.85,.28),mats.uniform,.62,1.55,0,player);
+const rifle=mesh(new THREE.BoxGeometry(.13,.13,1.25),mat(0x222a28),.48,1.43,-.65,player);rifle.rotation.x=-.08;
+const targets=[];let wave=1,health=100,ammo=30,reserve=120,score=0,started=false,paused=false,aim=false,cover=false,reloading=false,spawnClock=0,fireClock=0,yaw=0,pitch=.13,moveX=0,moveY=0,vy=0,grounded=true,lastHit=0;
+const ray=new THREE.Raycaster();
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1700)}
+function hud(){$('health').textContent='❤️ '+health;$('ammo').textContent='🔸 '+ammo+' / '+reserve;$('wave').textContent='ئەرک '+wave+'/٥';$('objective').textContent='ئامانجەکان: '+targets.length+' · خاڵ: '+score}
+function spawnEnemy(x,z){const e=new THREE.Group();e.position.set(x,0,z);e.userData={hp:2,fire:2+Math.random()*2,alive:true};mesh(new THREE.CapsuleGeometry(.38,.85,4,8),mats.red,0,1.05,0,e);mesh(new THREE.SphereGeometry(.25,12,10),mats.skin,0,1.83,0,e);mesh(new THREE.BoxGeometry(.65,.16,.18),mats.dark,.1,1.35,.22,e);scene.add(e);targets.push(e)}
+function waveStart(){const count=wave+2;for(let i=0;i<count;i++){let a=(i/count)*Math.PI*2;spawnEnemy(Math.cos(a)*(24+Math.random()*10),Math.sin(a)*(24+Math.random()*10)-5)}hud();toast('شەپۆلی '+wave+' دەستی پێکرد')}
+function reset(){for(const e of targets)scene.remove(e);targets.length=0;wave=1;health=100;ammo=30;reserve=120;score=0;player.position.set(0,0,18);yaw=0;pitch=.13;paused=false;started=true;$('menu').hidden=true;$('pause').style.display='none';waveStart();hud()}
+function cameraUpdate(){let dist=aim?4.2:6.8;const off=new THREE.Vector3(Math.sin(yaw)*dist,aim?2.6:3.4,Math.cos(yaw)*dist);camera.position.copy(player.position).add(off);camera.lookAt(player.position.x,player.position.y+(aim?1.8:1.5),player.position.z)}
+function reload(){if(reloading||ammo>=30||reserve<=0)return;reloading=true;toast('پڕکردنەوەی فیشەک...');setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;reloading=false;hud();toast('چەک ئامادەیە')},1050)}
+function hit(){if(!started||paused||cover||reloading||fireClock>0)return;if(ammo<=0){toast('فیشەک نەماوە!');return}ammo--;fireClock=.2;const d=new THREE.Vector3();camera.getWorldDirection(d);ray.set(camera.position,d);ray.far=65;let hits=ray.intersectObjects(targets.flatMap(e=>e.children));if(hits.length){let e=targets.find(t=>t.children.includes(hits[0].object));if(e){e.userData.hp--;if(e.userData.hp<=0){scene.remove(e);targets.splice(targets.indexOf(e),1);score+=100;toast('ئامانج لەناوچوو +١٠٠')}}}hud()}
+function damage(){if(cover)return;health=Math.max(0,health-8);$('damage').style.opacity=.75;setTimeout(()=>$('damage').style.opacity=0,130);hud();if(health<=0){started=false;$('menu').hidden=false;$('menuTitle').textContent='ئەرکەکە شکستی هێنا';$('story').textContent='هێشتا دەتوانیت بگەڕێیتەوە و گوندەکە بپارێزیت. خاڵەکانت: '+score;$('start').textContent='دووبارە هەوڵبدە'}}
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){fireClock=Math.max(0,fireClock-dt);let fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let v=fwd.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(v.length()>1)v.normalize();if(!cover)player.position.addScaledVector(v,dt*6.5);player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,48);if(v.length()>.08)player.rotation.y=Math.atan2(v.x,v.z);if(!grounded){vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;grounded=true;vy=0}}
+ for(const e of [...targets]){e.userData.fire-=dt;if(e.userData.fire<=0){e.userData.fire=2.2+Math.random()*1.5;if(e.position.distanceTo(player.position)<32)damage()}}
+ if(targets.length===0){if(wave>=5){started=false;$('menu').hidden=false;$('menuTitle').textContent='سەرکەوتن! گوندەکە پارێزرا 🏔️';$('story').textContent='تۆ ڕێگای گوندت پاراست و خەڵکت گەیاندە سەلامەتی. کۆی خاڵەکانت: '+score;$('start').textContent='یارییەکە دووبارە بکەرەوە'}else{wave++;ammo=30;reserve=Math.min(180,reserve+30);health=Math.min(100,health+15);waveStart()}}cameraUpdate()}renderer.render(scene,camera)}
+cameraUpdate();frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+$('start').onclick=reset;$('pauseBtn').onclick=()=>{if(!started)return;paused=true;$('pause').style.display='flex'};$('resume').onclick=()=>{paused=false;$('pause').style.display='none'};$('restart').onclick=reset;
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();hit()});$('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+$('aimBtn').addEventListener('pointerdown',()=>{aim=true;camera.fov=48;camera.updateProjectionMatrix()});['pointerup','pointercancel','pointerleave'].forEach(n=>$('aimBtn').addEventListener(n,()=>{aim=false;camera.fov=62;camera.updateProjectionMatrix()}));
+$('cover').addEventListener('pointerdown',()=>{cover=true;toast('لە پشت بەربەست خۆت شاردەوە')});['pointerup','pointercancel','pointerleave'].forEach(n=>$('cover').addEventListener(n,()=>cover=false));
+$('jump').addEventListener?.('pointerdown',()=>{if(grounded){grounded=false;vy=7}});
+const stick=$('stick'),nub=$('nub');let sid=null;stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)moveStick(e)});
+function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,46/(len||1)),x=dx*k,y=dy*k;nub.style.transform=`translate(${x}px,${y}px)`;moveX=x/46;moveY=y/46}
+function resetStick(){sid=null;moveX=moveY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(n=>stick.addEventListener(n,resetStick));
+let look=null,lx=0,ly=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.36&&e.clientY>innerHeight*.55)return;look=e.pointerId;lx=e.clientX;ly=e.clientY;renderer.domElement.setPointerCapture(look)});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==look)return;let dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch-dy*.004,-.2,.65)});['pointerup','pointercancel'].forEach(n=>renderer.domElement.addEventListener(n,()=>look=null));
+hud();
+</script>
+</body></html>
